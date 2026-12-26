@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">Animora AI Studio</string>
+    <string name="tagline">Studio Produksi Storytelling Kartun AI</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_images">Images</string>
+    <string name="nav_videos">Videos</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="auth_title">Animora AI Studio</string>
+    <string name="auth_subtitle">Studio produksi storytelling kartun AI 100% gratis (Rp 0) dengan Gemini Story, Free Image Engine, dan Local MP4 Video Renderer.</string>
+    <string name="auth_google_button">Masuk dengan Google</string>
+    <string name="auth_security_note">Proyek tersimpan aman per akun Google di Cloud Firestore. API Key pribadi Anda dienkripsi dengan Android Keystore.</string>
+    <string name="auth_error_missing_client_id">Konfigurasi Google Sign-In belum lengkap (default_web_client_id tidak ditemukan).</string>
+    <string name="auth_error_no_activity">Tidak dapat membuka Google Sign-In tanpa konteks Activity.</string>
+
+    <string name="home_create_project">Buat Proyek Kartun Baru</string>
+    <string name="home_recent_projects">Proyek Terbaru</string>
+    <string name="home_recent_images">Riwayat Gambar</string>
+    <string name="home_recent_videos">Riwayat Video</string>
+    <string name="home_inspiration_title">Inspirasi Cerita Unggulan</string>
+    <string name="home_empty_projects">Belum ada proyek cerita. Tekan Buat Proyek Kartun Baru untuk memulai produksi kartun AI gratis pertama Anda.</string>
+
+    <string name="story_title">AI Story Engine</string>
+    <string name="story_subtitle">Susun topik otomatis, naskah Indonesia, dialog, profil karakter terkunci &amp; storyboard hingga 10 adegan gratis.</string>
+    <string name="story_generate_btn">Buat Cerita &amp; Storyboard (GRATIS)</string>
+    <string name="story_auto_produce_btn">Generate Kartun Otomatis (GRATIS)</string>
+
+    <string name="image_studio_title">AI Image Studio</string>
+    <string name="image_studio_subtitle">Gemini Free Image, Pollinations Free (tanpa API key), Impor Lokal, serta opsi Pro berbayar.</string>
+    <string name="image_generate_btn">Generate Gambar Gratis</string>
+
+    <string name="video_studio_title">AI Video Studio</string>
+    <string name="video_studio_subtitle">Render MP4 lokal gratis (Ken Burns + Subtitle + TTS Indonesia) atau hubungkan Veo API Pro.</string>
+    <string name="video_generate_btn">Render Video MP4 (GRATIS)</string>
+
+    <string name="settings_title">Pengaturan &amp; API</string>
+    <string name="settings_subtitle">Kelola Google AI Studio API Key gratis, pilihan engine, penyimpanan &amp; sakelar mode berbayar.</string>
+    <string name="settings_sign_out">Keluar Akun</string>
+
+    <string name="cost_confirm_title">Konfirmasi Generasi Berbayar</string>
+    <string name="cost_confirm_proceed">Lanjutkan &amp; Generate</string>
+    <string name="cost_confirm_cancel">Batal</string>
+</resources>

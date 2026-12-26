@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAspectRatio(value) {
+      return value in ['RATIO_9_16', 'RATIO_16_9', 'RATIO_1_1'];
+    }
+
+    function isValidProjectStatus(value) {
+      return value in ['DRAFT', 'STORY_READY', 'ASSETS_READY', 'COMPLETED'];
+    }
+
+    function isValidImageMode(value) {
+      return value in ['TEXT_TO_IMAGE', 'IMAGE_EDIT', 'CHARACTER_REF', 'IMAGE_REF', 'FREE_IMPORT'];
+    }
+
+    function isValidImageResolution(value) {
+      return value in ['SIZE_1K', 'SIZE_2K', 'SIZE_4K'];
+    }
+
+    function isValidVideoMode(value) {
+      return value in ['TEXT_TO_VIDEO', 'IMAGE_TO_VIDEO'];
+    }
+
+    function isValidVideoResolution(value) {
+      return value in ['RES_720P', 'RES_1080P', 'RES_4K'];
+    }
+
+    function isValidVideoStatus(value) {
+      return value in ['DRAFT_SPEC', 'QUEUED', 'PROCESSING', 'SUCCEEDED', 'FAILED', 'DEMO_SPEC'];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidStoryProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.topic is string && data.topic.size() <= 200 &&
+        data.premise is string && data.premise.size() <= 1000 &&
+        data.style is string && data.style.size() >= 1 && data.style.size() <= 80 &&
+        isValidAspectRatio(data.aspectRatio) &&
+        isValidProjectStatus(data.status) &&
+        data.narration is string && data.narration.size() <= 16000 &&
+        data.dialogueSummary is string && data.dialogueSummary.size() <= 12000 &&
+        data.environment is string && data.environment.size() <= 2000 &&
+        data.characters is list && data.characters.size() <= 10 &&
+        (data.characters.size() == 0 || data.characters[0] is map) &&
+        (!('supportingCharacters' in data) || (
+          data.supportingCharacters is list &&
+          data.supportingCharacters.size() <= 10 &&
+          (data.supportingCharacters.size() == 0 || data.supportingCharacters[0] is map)
+        )) &&
+        data.scenes is list && data.scenes.size() <= 12 &&
+        (data.scenes.size() == 0 || data.scenes[0] is map) &&
+        (!('coverImagePath' in data) || (data.coverImagePath is string && data.coverImagePath.size() <= 500)) &&
+        data.imageCount is int && data.imageCount >= 0 && data.imageCount <= 500 &&
+        data.videoCount is int && data.videoCount >= 0 && data.videoCount <= 500 &&
+        (data.estimatedCostUsd is int || data.estimatedCostUsd is float) &&
+        data.estimatedCostUsd >= 0 && data.estimatedCostUsd <= 1000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidImageAsset(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.projectId is string && data.projectId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2500 &&
+        isValidImageMode(data.mode) &&
+        data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 80 &&
+        isValidAspectRatio(data.aspectRatio) &&
+        isValidImageResolution(data.resolution) &&
+        data.localFilePath is string && data.localFilePath.size() <= 500 &&
+        data.characterName is string && data.characterName.size() <= 120 &&
+        data.sceneNumber is int && data.sceneNumber >= 0 && data.sceneNumber <= 50 &&
+        (data.estimatedCostUsd is int || data.estimatedCostUsd is float) &&
+        data.estimatedCostUsd >= 0 && data.estimatedCostUsd <= 50 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVideoAsset(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.projectId is string && data.projectId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2500 &&
+        isValidVideoMode(data.mode) &&
+        data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 80 &&
+        isValidAspectRatio(data.aspectRatio) &&
+        isValidVideoResolution(data.resolution) &&
+        data.durationSeconds is int && data.durationSeconds >= 4 && data.durationSeconds <= 300 &&
+        isValidVideoStatus(data.status) &&
+        data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+        data.operationName is string && data.operationName.size() <= 500 &&
+        data.videoUri is string && data.videoUri.size() <= 1000 &&
+        data.localFilePath is string && data.localFilePath.size() <= 500 &&
+        data.sourceImagePath is string && data.sourceImagePath.size() <= 500 &&
+        data.errorMessage is string && data.errorMessage.size() <= 1000 &&
+        (data.estimatedCostUsd is int || data.estimatedCostUsd is float) &&
+        data.estimatedCostUsd >= 0 && data.estimatedCostUsd <= 100 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- User-Scoped Collections ---
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(projectId) &&
+          incoming().keys().hasAll([
+            'userId', 'title', 'topic', 'premise', 'style', 'aspectRatio', 'status',
+            'narration', 'dialogueSummary', 'environment', 'characters', 'scenes',
+            'imageCount', 'videoCount', 'estimatedCostUsd', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'title', 'topic', 'premise', 'style', 'aspectRatio', 'status',
+            'narration', 'dialogueSummary', 'environment', 'characters', 'supportingCharacters', 'scenes',
+            'coverImagePath', 'imageCount', 'videoCount', 'estimatedCostUsd', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidStoryProject(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(projectId) &&
+          isValidStoryProject(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'topic', 'premise', 'style', 'aspectRatio', 'status',
+              'narration', 'dialogueSummary', 'environment', 'characters', 'supportingCharacters', 'scenes',
+              'coverImagePath', 'imageCount', 'videoCount', 'estimatedCostUsd', 'updatedAt'
+            ])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /images/{imageId} {
+        allow get: if isOwner(userId) && isValidId(imageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(imageId) &&
+          incoming().keys().hasAll([
+            'userId', 'projectId', 'title', 'prompt', 'mode', 'modelName',
+            'aspectRatio', 'resolution', 'localFilePath', 'characterName',
+            'sceneNumber', 'estimatedCostUsd', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'projectId', 'title', 'prompt', 'mode', 'modelName',
+            'aspectRatio', 'resolution', 'localFilePath', 'characterName',
+            'sceneNumber', 'estimatedCostUsd', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidImageAsset(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(imageId) &&
+          isValidImageAsset(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectId', 'title', 'localFilePath', 'characterName', 'sceneNumber', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(imageId);
+      }
+
+      match /videos/{videoId} {
+        allow get: if isOwner(userId) && isValidId(videoId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(videoId) &&
+          incoming().keys().hasAll([
+            'userId', 'projectId', 'title', 'prompt', 'mode', 'modelName',
+            'aspectRatio', 'resolution', 'durationSeconds', 'status',
+            'progressPercent', 'operationName', 'videoUri', 'localFilePath',
+            'sourceImagePath', 'errorMessage', 'estimatedCostUsd', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'projectId', 'title', 'prompt', 'mode', 'modelName',
+            'aspectRatio', 'resolution', 'durationSeconds', 'status',
+            'progressPercent', 'operationName', 'videoUri', 'localFilePath',
+            'sourceImagePath', 'errorMessage', 'estimatedCostUsd', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidVideoAsset(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(videoId) &&
+          isValidVideoAsset(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            // Active job progress/status update before terminal SUCCEEDED lock
+            (existing().status != 'SUCCEEDED' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'projectId', 'title', 'status', 'progressPercent', 'operationName',
+                'videoUri', 'localFilePath', 'errorMessage', 'updatedAt'
+              ])) ||
+            // After SUCCEEDED, only allow saving local downloaded path or renaming title
+            (existing().status == 'SUCCEEDED' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'localFilePath', 'updatedAt'
+              ]))
+          );
+
+        allow delete: if isOwner(userId) && isValidId(videoId);
+      }
+    }
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "StoryProject": {
+      "title": "StoryProject",
+      "description": "AI cartoon storytelling project containing generated Indonesian story script, characters, scenes, and asset counters.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short project title."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Story topic selected by Gemini or user."
+        },
+        "premise": {
+          "type": "string",
+          "description": "Core story premise or prompt."
+        },
+        "style": {
+          "type": "string",
+          "description": "Visual cartoon style preset."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["RATIO_9_16", "RATIO_16_9", "RATIO_1_1"],
+          "description": "Default output aspect ratio."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "STORY_READY", "ASSETS_READY", "COMPLETED"],
+          "description": "Production workflow stage."
+        },
+        "narration": {
+          "type": "string",
+          "description": "Full Indonesian narration script."
+        },
+        "dialogueSummary": {
+          "type": "string",
+          "description": "Summary of character dialogues."
+        },
+        "environment": {
+          "type": "string",
+          "description": "Environment and world design description."
+        },
+        "characters": {
+          "type": "array",
+          "description": "Up to 10 main character profiles (name, role, physicalDescription, colorPalette, clothing, personality, visualPrompt, voiceTone)."
+        },
+        "supportingCharacters": {
+          "type": "array",
+          "description": "Optional list of up to 10 supporting character profiles separated from main characters."
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Up to 10 storyboard scenes (legacy max 12) with title, description, charactersPresent, narration, dialogue, imagePrompt, and videoPrompt."
+        },
+        "coverImagePath": {
+          "type": "string",
+          "description": "Optional local path to project cover thumbnail."
+        },
+        "imageCount": {
+          "type": "integer",
+          "description": "Count of saved image assets for this project."
+        },
+        "videoCount": {
+          "type": "integer",
+          "description": "Count of saved video jobs/assets for this project."
+        },
+        "estimatedCostUsd": {
+          "type": "number",
+          "description": "Cumulative estimated USD cost for project generations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "topic",
+        "premise",
+        "style",
+        "aspectRatio",
+        "status",
+        "narration",
+        "dialogueSummary",
+        "environment",
+        "characters",
+        "scenes",
+        "imageCount",
+        "videoCount",
+        "estimatedCostUsd",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ImageAsset": {
+      "title": "ImageAsset",
+      "description": "Metadata for an image generated or edited via Gemini Nano Banana. Binary image is stored locally on device.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "prompt": { "type": "string" },
+        "mode": {
+          "type": "string",
+          "enum": ["TEXT_TO_IMAGE", "IMAGE_EDIT", "CHARACTER_REF", "IMAGE_REF", "FREE_IMPORT"]
+        },
+        "modelName": { "type": "string" },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["RATIO_9_16", "RATIO_16_9", "RATIO_1_1"]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["SIZE_1K", "SIZE_2K", "SIZE_4K"]
+        },
+        "localFilePath": { "type": "string" },
+        "characterName": { "type": "string" },
+        "sceneNumber": { "type": "integer" },
+        "estimatedCostUsd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "title",
+        "prompt",
+        "mode",
+        "modelName",
+        "aspectRatio",
+        "resolution",
+        "localFilePath",
+        "characterName",
+        "sceneNumber",
+        "estimatedCostUsd",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoAsset": {
+      "title": "VideoAsset",
+      "description": "Metadata and async job status for Veo video generation requests.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "prompt": { "type": "string" },
+        "mode": {
+          "type": "string",
+          "enum": ["TEXT_TO_VIDEO", "IMAGE_TO_VIDEO"]
+        },
+        "modelName": { "type": "string" },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["RATIO_9_16", "RATIO_16_9", "RATIO_1_1"]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["RES_720P", "RES_1080P", "RES_4K"]
+        },
+        "durationSeconds": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT_SPEC", "QUEUED", "PROCESSING", "SUCCEEDED", "FAILED", "DEMO_SPEC"]
+        },
+        "progressPercent": { "type": "integer" },
+        "operationName": { "type": "string" },
+        "videoUri": { "type": "string" },
+        "localFilePath": { "type": "string" },
+        "sourceImagePath": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "estimatedCostUsd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "title",
+        "prompt",
+        "mode",
+        "modelName",
+        "aspectRatio",
+        "resolution",
+        "durationSeconds",
+        "status",
+        "progressPercent",
+        "operationName",
+        "videoUri",
+        "localFilePath",
+        "sourceImagePath",
+        "errorMessage",
+        "estimatedCostUsd",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StoryProject" },
+      "description": "User-owned cartoon storytelling projects."
+    },
+    "/users/{userId}/images/{imageId}": {
+      "schema": { "$ref": "#/entities/ImageAsset" },
+      "description": "User-owned Nano Banana image generation records."
+    },
+    "/users/{userId}/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoAsset" },
+      "description": "User-owned Veo video generation jobs and saved clip metadata."
+    }
+  }
+}
