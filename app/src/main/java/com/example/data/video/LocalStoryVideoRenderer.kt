@@ -406,7 +406,7 @@ class LocalStoryVideoRenderer {
         var audioTrackIndex = -1
         var videoSamplesWritten = 0
         var audioSamplesWritten = 0
-        var lastVideoPtsUs = -1L
+        var videoPtsIndex = 0L
         var lastAudioPtsUs = -1L
         var audioEosQueued = false
         var renderSucceeded = false
@@ -486,13 +486,10 @@ class LocalStoryVideoRenderer {
                                 videoTrackIndex >= 0 &&
                                 (videoBufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0
                             ) {
-                                val nextPts = if (lastVideoPtsUs < 0L) {
-                                    videoBufferInfo.presentationTimeUs.coerceAtLeast(0L)
-                                } else {
-                                    max(lastVideoPtsUs + frameDurationUs, videoBufferInfo.presentationTimeUs)
-                                }
+                                // Use 0-based PTS instead of Surface uptime timestamp to prevent 13h duration bug
+                                val nextPts = videoPtsIndex * frameDurationUs
+                                videoPtsIndex++
                                 videoBufferInfo.presentationTimeUs = nextPts
-                                lastVideoPtsUs = nextPts
                                 data.position(videoBufferInfo.offset)
                                 data.limit(videoBufferInfo.offset + videoBufferInfo.size)
                                 activeMuxer.writeSampleData(videoTrackIndex, data, videoBufferInfo)
@@ -712,23 +709,23 @@ class LocalStoryVideoRenderer {
     ) {
         canvas.drawColor(Color.rgb(15, 8, 30))
 
-        // Smooth Ken Burns matrix
+        // Smooth Ken Burns matrix (enhanced motion visibility)
         val scaleStart: Float
         val scaleEnd: Float
         val panXStart: Float
         val panXEnd: Float
         when (motion) {
             KenBurnsMotion.ZOOM_IN -> {
-                scaleStart = 1.0f; scaleEnd = 1.14f; panXStart = 0f; panXEnd = 0f
+                scaleStart = 1.0f; scaleEnd = 1.25f; panXStart = 0f; panXEnd = 0f
             }
             KenBurnsMotion.ZOOM_OUT -> {
-                scaleStart = 1.14f; scaleEnd = 1.0f; panXStart = 0f; panXEnd = 0f
+                scaleStart = 1.25f; scaleEnd = 1.0f; panXStart = 0f; panXEnd = 0f
             }
             KenBurnsMotion.PAN_LEFT -> {
-                scaleStart = 1.12f; scaleEnd = 1.12f; panXStart = 0.04f; panXEnd = -0.04f
+                scaleStart = 1.18f; scaleEnd = 1.18f; panXStart = 0.08f; panXEnd = -0.08f
             }
             KenBurnsMotion.PAN_RIGHT -> {
-                scaleStart = 1.12f; scaleEnd = 1.12f; panXStart = -0.04f; panXEnd = 0.04f
+                scaleStart = 1.18f; scaleEnd = 1.18f; panXStart = -0.08f; panXEnd = 0.08f
             }
         }
 
