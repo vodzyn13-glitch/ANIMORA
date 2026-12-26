@@ -19,8 +19,8 @@ import java.util.concurrent.TimeUnit
 
 private const val REST_TAG = "GeminiRestStoryService"
 private const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
-private const val PRIMARY_FREE_STORY_MODEL = "gemini-2.5-flash"
-private const val FALLBACK_FREE_STORY_MODEL = "gemini-2.5-flash-lite"
+private const val PRIMARY_FREE_STORY_MODEL = "gemini-3.5-flash-lite"
+private const val FALLBACK_FREE_STORY_MODEL = "gemini-3.5-flash-lite"
 
 class GeminiRestApiException(
     val model: String,
