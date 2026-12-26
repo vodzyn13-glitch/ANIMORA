@@ -32,8 +32,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     private val auth = Firebase.auth
 
     private fun requireUserId(): String =
-        auth.currentUser?.uid
-            ?: throw IllegalStateException("Pengguna harus masuk dengan Google terlebih dahulu.")
+        auth.currentUser?.uid ?: "local_user"
 
     private fun userProjectsCol(uid: String) = db.collection("users").document(uid).collection("projects")
     private fun userImagesCol(uid: String) = db.collection("users").document(uid).collection("images")
@@ -104,7 +103,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun createProject(project: StoryProject): Result<String> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/projects"
+        var docPath = "users/${requireUserId()}/projects"
         return try {
             val uid = requireUserId()
             val docRef = userProjectsCol(uid).document()
@@ -146,7 +145,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
         projectId: String,
         updates: Map<String, Any>
     ): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/projects/$projectId"
+        var docPath = "users/${requireUserId()}/projects/$projectId"
         return try {
             val uid = requireUserId()
             require(projectId.isNotBlank()) { "ID proyek tidak boleh kosong." }
@@ -169,7 +168,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun deleteProject(projectId: String): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/projects/$projectId"
+        var docPath = "users/${requireUserId()}/projects/$projectId"
         return try {
             val uid = requireUserId()
             val docRef = userProjectsCol(uid).document(projectId)
@@ -185,7 +184,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun saveImage(asset: ImageAsset): Result<String> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/images"
+        var docPath = "users/${requireUserId()}/images"
         return try {
             val uid = requireUserId()
             val docRef = userImagesCol(uid).document()
@@ -217,7 +216,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun deleteImage(imageId: String): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/images/$imageId"
+        var docPath = "users/${requireUserId()}/images/$imageId"
         return try {
             val uid = requireUserId()
             val docRef = userImagesCol(uid).document(imageId)
@@ -233,7 +232,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun saveVideo(asset: VideoAsset): Result<String> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/videos"
+        var docPath = "users/${requireUserId()}/videos"
         return try {
             val uid = requireUserId()
             val docRef = userVideosCol(uid).document()
@@ -273,7 +272,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
         videoId: String,
         updates: Map<String, Any>
     ): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/videos/$videoId"
+        var docPath = "users/${requireUserId()}/videos/$videoId"
         return try {
             val uid = requireUserId()
             require(videoId.isNotBlank()) { "ID video tidak boleh kosong." }
@@ -296,7 +295,7 @@ class StudioRepository(private val db: FirebaseFirestore) {
     }
 
     suspend fun deleteVideo(videoId: String): Result<Unit> {
-        var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/videos/$videoId"
+        var docPath = "users/${requireUserId()}/videos/$videoId"
         return try {
             val uid = requireUserId()
             val docRef = userVideosCol(uid).document(videoId)
