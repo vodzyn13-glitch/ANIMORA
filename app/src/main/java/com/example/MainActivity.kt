@@ -111,24 +111,21 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AnimoraAppRoot() {
-    val auth = Firebase.auth
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    val user = currentUser
+    // Bypass Firebase Auth sepenuhnya untuk Mode Lokal (Rp 0)
+    val localUid = "local_user"
+    val localName = "Kreator Animora"
+    val localEmail = "mode.lokal@animora.app"
 
-    if (user == null) {
-        AuthScreen(onAuthSuccess = { /* authStateFlow updates reactively */ })
-    } else {
-        key(user.uid) {
-            val viewModel: StudioViewModel = viewModel(
-                key = user.uid,
-                factory = StudioViewModel.provideFactory(user.uid)
-            )
-            AnimoraStudioShell(
-                userName = user.displayName.orEmpty(),
-                userEmail = user.email.orEmpty(),
-                viewModel = viewModel
-            )
-        }
+    key(localUid) {
+        val viewModel: StudioViewModel = viewModel(
+            key = localUid,
+            factory = StudioViewModel.provideFactory(localUid)
+        )
+        AnimoraStudioShell(
+            userName = localName,
+            userEmail = localEmail,
+            viewModel = viewModel
+        )
     }
 }
 
